@@ -1,34 +1,6 @@
 services:
-  postgres:
-    image: pgvector/pgvector:pg16
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-codelens}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-codelens}
-      POSTGRES_DB: ${POSTGRES_DB:-codelens}
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-codelens}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  backend:
-    build: ./backend
-    environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://codelens:codelens@postgres:5432/codelens}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./backend/app:/app/app
-    depends_on:
-      postgres:
-        condition: service_healthy
+  # Postgres is your native Homebrew install (localhost:5432, "codelens" db/role) — not containerized.
+  # Backend also runs natively (see ../README.md) so it can reach that Postgres over localhost.
 
   frontend:
     build: ./frontend
@@ -39,8 +11,3 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
-    depends_on:
-      - backend
-
-volumes:
-  pgdata:
