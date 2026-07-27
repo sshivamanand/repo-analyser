@@ -1,0 +1,53 @@
+# CodeLens AI — Build Plan
+
+MVP RAG app: paste a GitHub repo URL, index it, ask questions, get cited answers.
+Stack: FastAPI + Postgres/pgvector + Gemini (chat + embeddings) + React/Vite frontend.
+No auth/accounts. No Celery/Redis. No tree-sitter — line-window chunking. Chat over
+plain HTTP streaming (SSE) + CORS, no WebSockets.
+
+**Architecture update (post-Phase 2)**: Postgres runs as your native Homebrew install
+(`localhost:5432`, `codelens` db/role, pgvector already available there) instead of a
+Docker container — reuses what you already had running. The backend now runs **natively**
+too (`backend/.venv`), because a containerized backend can't reach `localhost` on the host
+without extra Docker networking + Postgres auth config (`host.docker.internal` +
+`pg_hba.conf` changes) — avoided entirely by just running the backend on the host directly.
+Only the **frontend** stays in `docker-compose.yml` (its API calls happen from the browser,
+which already has normal host access, so containerizing it has no such issue).
+
+Work is split into phases. Each phase should be verifiably working before moving to the next.
+
+## Phase 1 — Scaffold (current)
+- `docker-compose.yml`, `.env.example`, `init.sql` (pgvector extension + schema)
+- Backend: FastAPI skeleton with `/health`, config/db setup, CORS
+- Frontend: Vite + React skeleton (blank page, dev server running)
+- **Verify**: `docker compose up --build` brings up postgres, backend, frontend cleanly; `curl localhost:8000/health` returns `{"status": "ok"}`; frontend loads in browser. (Originally verified with a Dockerized Postgres — schema/init.sql since re-applied to the native Postgres per the architecture update above.)
+
+## Phase 2 — Ingestion pipeline
+- `git_service` (shallow clone to temp dir), `parser_service` (ignore rules + file walk), `chunking_service` (line-window chunking)
+- **Verify**: run against a small public repo, print/count chunks produced (no DB/embeddings yet).
+
+## Phase 3 — Embeddings + storage
+- `embedding_service` (Gemini embeddings, batching/retry), `models.py` (Repository, CodeChunk), `indexing_pipeline` orchestrator wired to `BackgroundTasks`, status transitions (`pending → cloning → parsing → chunking → embedding → ready/failed`)
+- **Verify**: `POST /api/repositories` on a real repo, poll `GET /api/repositories/{id}` until `ready`, spot-check `code_chunks.embedding` populated via `psql`.
+
+## Phase 4 — Retrieval + chat endpoint
+- `retrieval_service` (pgvector cosine top-K + neighbor merge), `context_service` (prompt builder w/ char budget), `chat_service` (Gemini streaming + citations), `POST /api/repositories/{id}/chat` SSE endpoint
+- **Verify**: `curl`/httpie a question against an indexed repo, confirm streamed tokens + trailing citations event with real file paths/line ranges.
+
+## Phase 5 — React frontend
+- `HomePage` (repo URL form), `RepoPage` (status polling → chat UI), `ChatWindow`/`MessageBubble`/`CitationList`, streaming fetch client
+- **Verify**: full flow in the browser — submit a repo, watch status progress, ask a question, see streamed answer + citation pills.
+
+## Phase 6 — Polish
+- Error handling for invalid/private/huge repos and timeouts, `README.md` with setup/run instructions + Future Work list, full end-to-end run with a real public repo
+
+## Explicit simplifications (deferred, not building now)
+No auth/OAuth/teams, no cross-session conversation history, no tree-sitter/AST chunking, no
+Celery/Redis queue, no hybrid search/reranking, no diagrams/dependency graphs/code
+review/bug detection/README generation/multi-repo/multi-provider switching.
+
+---
+**Status**: Phase 1 & 2 done and verified.
+- Phase 1: `docker compose up --build` → postgres healthy, `GET /health` → 200, frontend renders at :5173.
+- Phase 2: `backend/scripts/smoke_test_ingestion.py` run inside the backend container against `github.com/karpathy/micrograd` → cloned, 5 source files walked (ignore-rules correctly skipped `.git`/`LICENSE`), 10 line-window chunks produced with correct file/line metadata.
+Phase 3 not started.
