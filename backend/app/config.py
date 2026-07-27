@@ -1,0 +1,24 @@
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    database_url: str = "postgresql+psycopg://codelens:codelens@localhost:5432/codelens"
+    gemini_api_key: str = ""
+    frontend_origin: str = "http://localhost:5173"
+
+    embedding_model: str = "text-embedding-004"
+    embedding_dim: int = 768
+    chat_model: str = "gemini-2.5-flash"
+
+    chunk_lines: int = 50
+    chunk_overlap_lines: int = 10
+    max_file_size_bytes: int = 500_000
+
+    retrieval_top_k: int = 8
+    context_char_budget: int = 12_000
+
+    class Config:
+        env_file = ".env"
+
+
+settings = Settings()

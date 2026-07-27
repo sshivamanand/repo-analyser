@@ -1,0 +1,13 @@
+services:
+  # Postgres is your native Homebrew install (localhost:5432, "codelens" db/role) — not containerized.
+  # Backend also runs natively (see ../README.md) so it can reach that Postgres over localhost.
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
