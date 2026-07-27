@@ -47,7 +47,10 @@ Celery/Redis queue, no hybrid search/reranking, no diagrams/dependency graphs/co
 review/bug detection/README generation/multi-repo/multi-provider switching.
 
 ---
-**Status**: Phase 1 & 2 done and verified.
-- Phase 1: `docker compose up --build` → postgres healthy, `GET /health` → 200, frontend renders at :5173.
-- Phase 2: `backend/scripts/smoke_test_ingestion.py` run inside the backend container against `github.com/karpathy/micrograd` → cloned, 5 source files walked (ignore-rules correctly skipped `.git`/`LICENSE`), 10 line-window chunks produced with correct file/line metadata.
-Phase 3 not started.
+**Status**: Phases 1, 2 & 3 done and verified.
+- Phase 1: `docker compose up --build` → postgres healthy, `GET /health` → 200, frontend renders at :5173. (Re-verified after the native-Postgres switch: schema/`init.sql` re-applied to native Postgres, native backend `GET /health` → 200.)
+- Phase 2: `backend/scripts/smoke_test_ingestion.py` → cloned `github.com/karpathy/micrograd`, 5 source files walked (ignore-rules correctly skipped `.git`/`LICENSE`), 10 line-window chunks produced with correct file/line metadata. Reproducibility + temp-dir cleanup double-checked.
+- Phase 3: `POST /api/repositories` against `github.com/karpathy/micrograd` (real API call, not the smoke test) → polled to `status: ready`, `code_chunks` has 10/10 rows with non-null `vector(768)` embeddings. Note: `text-embedding-004` (the model named in the original plan) is gone/unavailable for this key — fixed to `gemini-embedding-001` with `output_dimensionality=768` (that model's native output is 3072-dim; Gemini's newer embedding models support truncating via this param, which happens to line up exactly with the schema's `vector(768)` column).
+- Phase 4 files (`retrieval_service.py`, `context_service.py`, `chat_service.py`, `routers/chat.py`) already exist on disk from early scaffolding but are **intentionally uncommitted** — not wired into `main.py`, not verified. Will be committed once Phase 4 is actually done.
+
+Git: repo initialized, `origin` → `github.com/sshivamanand/repo-analyser` (private). `main` and `develop` both pushed. Work happens on `develop`, 2-3 commits per phase.
