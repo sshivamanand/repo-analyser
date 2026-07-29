@@ -1,6 +1,7 @@
 import time
 
 from google import genai
+from google.genai import types
 
 from app.config import settings
 
@@ -23,7 +24,11 @@ def _embed_batch(texts: list[str]) -> list[list[float]]:
 
     for attempt in range(_MAX_RETRIES):
         try:
-            response = client.models.embed_content(model=settings.embedding_model, contents=texts)
+            response = client.models.embed_content(
+                model=settings.embedding_model,
+                contents=texts,
+                config=types.EmbedContentConfig(output_dimensionality=settings.embedding_dim),
+            )
             return [embedding.values for embedding in response.embeddings]
         except Exception as exc:  # noqa: BLE001 - retry on any transient API error
             last_exc = exc

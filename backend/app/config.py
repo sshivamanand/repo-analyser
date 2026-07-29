@@ -6,9 +6,9 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     frontend_origin: str = "http://localhost:5173"
 
-    embedding_model: str = "text-embedding-004"
+    embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
-    chat_model: str = "gemini-2.5-flash"
+    chat_model: str = "gemini-flash-latest"
 
     chunk_lines: int = 50
     chunk_overlap_lines: int = 10
