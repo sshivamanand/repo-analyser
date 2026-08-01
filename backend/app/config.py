@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     chunk_lines: int = 50
     chunk_overlap_lines: int = 10
     max_file_size_bytes: int = 500_000
+    max_chunks_per_repo: int = 500
 
     retrieval_top_k: int = 8
     context_char_budget: int = 12_000

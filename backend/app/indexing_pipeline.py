@@ -1,5 +1,6 @@
 import uuid
 
+from app.config import settings
 from app.db import SessionLocal
 from app.models import CodeChunk, Repository
 from app.services.chunking_service import chunk_files
@@ -31,6 +32,16 @@ def run_indexing(repository_id: uuid.UUID, url: str) -> None:
 
             if not chunks:
                 _set_status(db, repository_id, "failed", "No indexable source files found in this repository.")
+                return
+
+            if len(chunks) > settings.max_chunks_per_repo:
+                _set_status(
+                    db,
+                    repository_id,
+                    "failed",
+                    f"This repository is too large for this tool right now ({len(chunks)} chunks, "
+                    f"limit is {settings.max_chunks_per_repo}). Try a smaller repository.",
+                )
                 return
 
             _set_status(db, repository_id, "embedding")
