@@ -124,4 +124,7 @@ streaming instead). Each of these was a conscious scope cut for an MVP, not an o
 see `PLAN.md` for the reasoning behind each one.
 
 **Known limits**: public repositories only (no GitHub auth for private repos); capped at
-500 chunks per repository; single embedding-provider (Gemini) with no fallback.
+500 chunks per repository; single embedding-provider (Gemini) with no fallback; a repo
+with unusually large individual files (dense HTML/text dumps rather than typical source
+code) indexes much slower on a free-tier API key, since large chunks mean fewer fit per
+request batch before hitting rate limits.
