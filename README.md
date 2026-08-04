@@ -99,6 +99,32 @@ npm run dev
 Runs at `http://localhost:5173` (or the next free port — CORS accepts any `localhost`
 port, so it doesn't matter which). Docker also works: `docker compose up --build frontend`.
 
+## Testing & evaluation
+
+**Unit tests** (chunking math, ignore rules, chunk-merging, batch-splitting - no DB or API
+key needed):
+
+```bash
+cd backend && source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+```
+
+**Retrieval eval** — a hand-labeled Q&A set checking whether top-K retrieval actually
+surfaces the file that answers each question, not just whether indexing succeeded:
+
+```bash
+python -m scripts.eval_retrieval <repository_id> [micrograd|doglens]
+```
+
+Current result: **20/20 (100%)** across two differently-sized indexed repos (5 files and
+21 files). The larger one is the more meaningful number — with only 5 files, `top_k=8`
+retrieval barely has to discriminate; the 21-file repo shows real selectivity (e.g. a
+question about breed-description data correctly narrowed to 2 of 21 files). Small sample
+size (10 questions × 2 repos) — a real production eval would want a much larger labeled
+set, but even this catches whether retrieval is fundamentally working before you ever look
+at the generated answer.
+
 ## Repository layout
 
 ```
@@ -108,7 +134,8 @@ backend/
     routers/            /api/repositories, /api/repositories/{id}/chat
     indexing_pipeline.py orchestrates the full pipeline as a background job
   init.sql              Postgres schema (repositories, code_chunks + pgvector)
-  scripts/               ingestion smoke test (no DB/embeddings, fast dev loop)
+  scripts/               ingestion smoke test + retrieval eval (see Testing & evaluation)
+  tests/                 pytest unit tests (chunking, ignore rules, merging, batching)
 frontend/
   src/pages/            HomePage (submit), RepoPage (status + chat)
   src/components/        RepoForm, ChatWindow, MessageBubble, CitationList
