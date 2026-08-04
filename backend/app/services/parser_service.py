@@ -15,6 +15,12 @@ IGNORED_FILE_SUFFIXES = (
     ".zip", ".tar", ".gz", ".pdf", ".so", ".dylib", ".dll", ".exe",
 )
 
+# Auto-generated manifests that don't end in ".lock" but are equally low-value for RAG
+# (bulk noise, no real logic) - would otherwise slip through the suffix check above.
+IGNORED_FILENAMES = {
+    "package-lock.json", "pnpm-lock.yaml", "composer.lock", "Cargo.lock", "poetry.lock",
+}
+
 EXTENSION_TO_LANGUAGE = {
     ".py": "python", ".js": "javascript", ".jsx": "javascript",
     ".ts": "typescript", ".tsx": "typescript", ".go": "go", ".java": "java",
@@ -38,6 +44,8 @@ def language_for(path: str) -> str | None:
 
 
 def _is_included(path: str) -> bool:
+    if os.path.basename(path) in IGNORED_FILENAMES:
+        return False
     if path.endswith(IGNORED_FILE_SUFFIXES):
         return False
     return language_for(path) is not None

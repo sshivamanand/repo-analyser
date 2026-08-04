@@ -12,6 +12,10 @@ app = FastAPI(title="CodeLens AI")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_origin],
+    # Vite auto-increments the port (5174, 5175, ...) if 5173 is already taken by another
+    # running instance - accept any localhost/127.0.0.1 port in dev so that doesn't silently
+    # break every API call with an opaque "Failed to fetch".
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_methods=["*"],
     allow_headers=["*"],
 )
