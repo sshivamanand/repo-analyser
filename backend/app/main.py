@@ -2,10 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.db import Base, engine
 from app.routers import chat, repositories
-
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="CodeLens AI")
 

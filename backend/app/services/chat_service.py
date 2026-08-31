@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Iterator
 
 from google import genai
-from sqlalchemy.orm import Session
+from psycopg import Connection
 
 from app.config import settings
 from app.services.context_service import build_prompt
@@ -46,7 +46,7 @@ def _start_stream(client: genai.Client, prompt: str):
     raise RuntimeError(f"Generation failed after {_MAX_GENERATION_RETRIES} attempts") from last_exc
 
 
-def stream_chat_response(db: Session, repository_id: uuid.UUID, question: str) -> Iterator[str]:
+def stream_chat_response(db: Connection, repository_id: uuid.UUID, question: str) -> Iterator[str]:
     chunks = retrieve_relevant_chunks(db, repository_id, question)
 
     if not chunks:

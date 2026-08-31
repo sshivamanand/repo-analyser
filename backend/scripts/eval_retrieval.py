@@ -13,7 +13,7 @@ Usage:
 import sys
 import uuid
 
-from app.db import SessionLocal
+from app.db import get_connection
 from app.services.retrieval_service import retrieve_relevant_chunks
 
 EVAL_SETS: dict[str, list[tuple[str, str]]] = {
@@ -46,7 +46,7 @@ EVAL_SETS: dict[str, list[tuple[str, str]]] = {
 
 def main(repository_id: str, eval_set_name: str) -> None:
     eval_set = EVAL_SETS[eval_set_name]
-    db = SessionLocal()
+    db = get_connection()
     repo_uuid = uuid.UUID(repository_id)
     hits = 0
 

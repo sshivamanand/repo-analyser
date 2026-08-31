@@ -1,9 +1,8 @@
-from app.models import CodeChunk
 from app.services.retrieval_service import _merge_adjacent
 
 
-def _chunk(file_path: str, start: int, end: int, text: str) -> CodeChunk:
-    return CodeChunk(file_path=file_path, start_line=start, end_line=end, chunk_text=text)
+def _chunk(file_path: str, start: int, end: int, text: str) -> dict:
+    return {"file_path": file_path, "start_line": start, "end_line": end, "chunk_text": text}
 
 
 def test_merges_overlapping_chunks_from_the_same_file():

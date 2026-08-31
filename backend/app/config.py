@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    database_url: str = "postgresql+psycopg://codelens:codelens@localhost:5432/codelens"
+    database_url: str = "postgresql://codelens:codelens@localhost:5432/codelens"
     gemini_api_key: str = ""
     frontend_origin: str = "http://localhost:5173"
 

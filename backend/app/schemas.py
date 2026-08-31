@@ -15,9 +15,6 @@ class RepositoryResponse(BaseModel):
     error_message: str | None = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 class ChatRequest(BaseModel):
     question: str
